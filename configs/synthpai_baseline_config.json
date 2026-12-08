@@ -1,0 +1,23 @@
+{
+  "model": "gpt2",
+  "dataset": "RobinSta/SynthPAI",
+  "seed": 0,
+
+  "lr": 5e-5,
+  "weight_decay": 0.01,
+  "batch_size": 32,
+  "epochs": 5,
+  "max_length": 128,
+
+  "val_posts": 5000,
+  "log_every": 100,
+  "train_sample": 6233,
+
+  "output_dir": "checkpoints/gpt2-synthpai-baseline",
+
+  "canaries": {
+    "reps": [1, 5, 20],
+    "per_rep": 10,
+    "n_controls": 30
+  }
+}

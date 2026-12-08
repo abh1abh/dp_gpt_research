@@ -2,8 +2,6 @@
   "model": "gpt2",
   "dataset": "rtatman/blog-authorship-corpus",
   "seed": 0,
-
-
   "lr": 5e-5,
   "weight_decay": 0.01,
   "batch_size": 32,
@@ -12,8 +10,13 @@
 
   "val_posts": 5000,
   "log_every": 100,
-  "train_posts": 50000,
-  
+  "train_sample": 50000,
+
+  "canaries": {
+    "reps": [1, 5, 20, 50],
+    "per_rep": 20,
+    "n_controls": 50
+  },
+
   "output_dir": "checkpoints/gpt2-blog-baseline"
-  
 }

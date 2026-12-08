@@ -2,6 +2,7 @@ import math
 
 import torch
 
+
 @torch.no_grad()
 def perplexity(model, loader, dev):
     """Token-weighted mean loss over the loader, returned as (loss, perplexity)."""
