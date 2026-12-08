@@ -5,15 +5,19 @@ import pandas as pd
 from datasets import load_dataset
 from sklearn.model_selection import train_test_split
 
+
 def load_blogs():
     path = kagglehub.dataset_download("rtatman/blog-authorship-corpus")
     df = pd.read_csv(os.path.join(path, "blogtext.csv"))
-    return df.rename(columns={"id": "author"})          # blog "id" is the author
+    return df.rename(columns={"id": "author"})  # blog "id" is the author
 
 
 def load_synthpai():
-    df = load_dataset("RobinSta/SynthPAI", split="train").to_pandas()   # from Hugging Face, not Kaggle
-    return df[["author", "text", "profile"]].copy()    
+    df = load_dataset(
+        "RobinSta/SynthPAI", split="train"
+    ).to_pandas()  # from Hugging Face, not Kaggle
+    return df[["author", "text", "profile"]].copy()
+
 
 LOADERS = {
     "rtatman/blog-authorship-corpus": load_blogs,

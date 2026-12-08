@@ -19,7 +19,7 @@ def only_digits(tok):
     return lambda batch_id, input_ids: digit_ids
 
 
-def make_canaries(reps=[1, 5, 20], per_rep=10, n_controls=30, seed=0):
+def make_canaries(reps, per_rep, n_controls, seed=0):
     """Each canary has its own prefix so the model can be prompted for each one separately.
     Account numbers and secrets are all unique, so no two canaries can be confused."""
     rng = random.Random(seed)
