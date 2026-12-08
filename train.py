@@ -8,9 +8,11 @@ from dataset import import_dataset, test_train_split
 from loaders import collate
 from evaluate import perplexity
 from canaries import make_canaries, insert_canaries, evaluate_canaries
+from plot_loss import plot_loss
 import numpy as np
 import random
 import json
+import os
 from utils.timer import timer
 
 def set_seed(seed):
@@ -20,8 +22,9 @@ def set_seed(seed):
     torch.cuda.manual_seed_all(seed)  # torch on GPU
 
 @timer
-def train(model, loader, opt, dev, epochs): 
-    # Training loop
+def train(model, loader, opt, dev, epochs, log_every=100):
+    # Training loop. Returns the loss of every step (all epochs, in order) for the loss plot.
+    losses = []
     for epoch in range(epochs):
         model.train()
         for step, (ids, mask, labels) in enumerate(loader):
@@ -35,8 +38,11 @@ def train(model, loader, opt, dev, epochs):
             # Clear gradients before the next batch      
             opt.zero_grad()
 
-            if step % 100 == 0:
-                print(step, loss.item())
+            # detach() keeps it on the GPU: calling .item() every step would force a sync and slow training
+            losses.append(loss.detach())
+            if step % log_every == 0:
+                print(epoch, step, loss.item())
+    return torch.stack(losses).tolist()
 
 
 def main(config):
@@ -83,7 +89,7 @@ def main(config):
 
     opt = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
 
-    train(model, loader, opt, dev, config["epochs"])
+    step_losses = train(model, loader, opt, dev, config["epochs"], config["log_every"])
 
     # Val perplexity after training
     val_loss, val_ppl = perplexity(model, val_loader, dev)
@@ -91,8 +97,14 @@ def main(config):
     print("Canaries after training:")
     canary_results = evaluate_canaries(model, tok, canaries, dev)
 
+    os.makedirs(config["output_dir"], exist_ok=True)
+    with open(f"{config['output_dir']}/train_loss.json", "w") as f:
+        json.dump({"step_loss": step_losses, "val_loss_after": val_loss}, f)
     with open(f"{config['output_dir']}/canary_results.json", "w") as f:
         json.dump(canary_results, f, indent=2)
+
+    plot_loss(step_losses, out=f"{config['output_dir']}/loss.png")
+    
    
     # Save the finetuned model and tokenizer
     model.save_pretrained(config["output_dir"])
